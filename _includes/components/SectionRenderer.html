@@ -4,6 +4,8 @@
 {% case include.section.type %}
   {% when "HeroSection" %}
     {% include components/HeroSection.html t=t %}
+  {% when "DemoVideoSection" %}
+    {% include components/DemoVideoSection.html t=t %}
   {% when "ValuePropsSection" %}
     {% include components/ValuePropsSection.html t=t %}
   {% when "HowItWorksSection" %}
