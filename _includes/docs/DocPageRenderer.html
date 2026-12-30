@@ -34,7 +34,18 @@
           </ol>
 
         {% when "pre" %}
-          <pre style="padding: 10px;"><code>{{ s.code | escape }}</code></pre>
+          {% assign snippet_start = s.code | strip | slice: 0, 4 %}
+          {% assign snippet_first = s.code | strip | slice: 0, 1 %}
+
+          {% if key == "docs_api" and snippet_start == "curl" %}
+            {% highlight bash %}{{ s.code }}{% endhighlight %}
+
+          {% elsif key == "docs_api" and snippet_first == "{" %}
+            {% highlight json %}{{ s.code }}{% endhighlight %}
+
+          {% else %}
+            <pre style="padding: 10px;"><code>{{ s.code | escape }}</code></pre>
+          {% endif %}
 
         {% when "alert_next" %}
           <div class="alert alert-primary{% if s.mt5 %} mt-5{% endif %}" role="alert">

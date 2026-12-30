@@ -70,11 +70,21 @@ hero:
     - "Missing timepoint(중간·미래 등)의 데이터 가상 생성/활용"
     - "Blotting 등 가상의 실험 결과 데이터를 생성하여 실험 전 유효한 조건 탐색"
     - "유효 조건의 순위와 각 조건 별 학술·문헌·약물 데이터베이스 검색"
-    
+
 demo_video:
   heading: "KnockG 제품 데모"
   description: "KnockG의 주요 기능과 화면 흐름을 영상으로 살펴보세요."
+
   src: "/assets/video/signup-demo-dev-2026-12-17.webm"
+
+  videos:
+    - title: "회원가입 데모"
+      src: "/assets/video/signup-demo-dev-2026-12-17.webm"
+      type: "video/webm"
+
+    - title: "제품 기능 데모"
+      src: "/assets/video/dashboard-to-first-test-result-final.webm"
+      type: "video/webm"
 
 # value_props:
 #   heading: "KnockG를 도입해야 하는 이유"
