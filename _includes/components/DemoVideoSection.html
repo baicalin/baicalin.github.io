@@ -1,0 +1,130 @@
+{% assign t = include.t | default: site.data[site.active_lang] %}
+{% assign demo = t.demo_video %}
+
+{% if demo and demo.videos.size > 0 %}
+<section id="product-demo" class="section-py bg-body">
+  <div class="container py-8">
+
+    <div class="text-center mb-5">
+      <h2 class="fw-bold mb-3">{{ demo.heading | escape }}</h2>
+      <p class="mb-0">{{ demo.description | escape }}</p>
+    </div>
+
+    <div id="demoVideoCarousel"
+         class="carousel slide"
+         aria-label="KnockG 제품 데모 영상">
+
+      <div class="position-relative">
+
+        <div class="carousel-inner">
+          {% for video in demo.videos %}
+          <div class="carousel-item{% if forloop.first %} active{% endif %}">
+
+            <div class="ratio ratio-16x9 rounded overflow-hidden bg-dark">
+              <video
+                controls
+                playsinline
+                preload="metadata"
+                {% if video.poster %}
+                  poster="{{ video.poster | relative_url }}"
+                {% endif %}>
+                <source
+                  src="{{ video.src | relative_url }}"
+                  type="{{ video.type | default: 'video/webm' }}">
+              </video>
+            </div>
+
+            <h3 class="h5 text-center mt-3 mb-0">
+              {{ video.title | escape }}
+            </h3>
+
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if demo.videos.size > 1 %}
+        <div class="position-absolute top-0 start-0 w-100
+                    d-flex justify-content-between align-items-center px-3"
+            style="aspect-ratio: 16 / 9; pointer-events: none; z-index: 3;">
+
+          <button
+            class="btn border-0 bg-transparent text-white rounded-0 p-0
+                  d-inline-flex align-items-center justify-content-center"
+            type="button"
+            data-bs-target="#demoVideoCarousel"
+            data-bs-slide="prev"
+            aria-label="이전 영상"
+            style="width: 44px; height: 44px; pointer-events: auto;">
+            <svg width="32" height="32" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true"
+                style="filter: drop-shadow(0 1px 2px rgba(0,0,0,.75));">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+
+          <button
+            class="btn border-0 bg-transparent text-white rounded-0 p-0
+                  d-inline-flex align-items-center justify-content-center"
+            type="button"
+            data-bs-target="#demoVideoCarousel"
+            data-bs-slide="next"
+            aria-label="다음 영상"
+            style="width: 44px; height: 44px; pointer-events: auto;">
+            <svg width="32" height="32" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true"
+                style="filter: drop-shadow(0 1px 2px rgba(0,0,0,.75));">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+
+        </div>
+        {% endif %}
+
+      </div>
+
+      {% if demo.videos.size > 1 %}
+      <div class="carousel-indicators position-static mx-0 mb-0 mt-3"
+          style="--bs-carousel-indicator-active-bg: #1769e0;">
+        {% for video in demo.videos %}
+        <button
+          type="button"
+          data-bs-target="#demoVideoCarousel"
+          data-bs-slide-to="{{ forloop.index0 }}"
+          {% if forloop.first %}class="active" aria-current="true"{% endif %}
+          aria-label="{{ video.title | escape }}">
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const carousel = document.getElementById("demoVideoCarousel");
+
+    if (!carousel || !window.bootstrap || !window.bootstrap.Carousel) {
+      return;
+    }
+
+    new bootstrap.Carousel(carousel, {
+      interval: false,
+      ride: false,
+      keyboard: false,
+      touch: true
+    });
+
+    carousel.addEventListener("slide.bs.carousel", function () {
+      carousel.querySelectorAll("video").forEach(function (video) {
+        video.pause();
+      });
+    });
+  });
+</script>
+{% endif %}

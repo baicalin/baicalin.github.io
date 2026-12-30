@@ -20,7 +20,8 @@
         {% if gs.code.snippet %}
           <div class="card shadow-none border">
             <div class="card-body p-0">
-              <pre class="mb-0 p-6"><code>{{ gs.code.snippet | escape }}</code></pre>
+              <!-- <pre class="mb-0 p-6"><code>{{ gs.code.snippet | escape }}</code></pre> -->
+              {% highlight bash %}{{ gs.code.snippet }}{% endhighlight %}
             </div>
           </div>
         {% endif %}

@@ -32,8 +32,8 @@ description: >- # this means to ignore newlines until "baseurl:"
 plugins:
   - jekyll-polyglot
 
-languages: ["en", "ko"]
-default_lang: "en"
+languages: ["ko", "en"]
+default_lang: "ko"
 
 # default_lang: en
 # languages:

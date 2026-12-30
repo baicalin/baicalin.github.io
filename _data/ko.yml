@@ -70,6 +70,22 @@ hero:
     - "Missing timepoint(중간·미래 등)의 데이터 가상 생성/활용"
     - "Blotting 등 가상의 실험 결과 데이터를 생성하여 실험 전 유효한 조건 탐색"
     - "유효 조건의 순위와 각 조건 별 학술·문헌·약물 데이터베이스 검색"
+
+demo_video:
+  heading: "KnockG 제품 데모"
+  description: "KnockG의 주요 기능과 화면 흐름을 영상으로 살펴보세요."
+
+  src: "/assets/video/signup-demo-dev-2026-12-17.webm"
+
+  videos:
+    - title: "회원가입 데모"
+      src: "/assets/video/signup-demo-dev-2026-12-17.webm"
+      type: "video/webm"
+
+    - title: "제품 기능 데모"
+      src: "/assets/video/dashboard-to-first-test-result-final.webm"
+      type: "video/webm"
+
 # value_props:
 #   heading: "KnockG를 도입해야 하는 이유"
 #   description: "가설 수립부터 의사결정까지 반복 속도를 높이도록 구조화되어 있습니다."
@@ -80,6 +96,7 @@ hero:
 #       description: "knockdown/activation 조건을 일관된 출력 형식으로 나란히 비교할 수 있습니다."
 #     - title: "의사결정 추적 가능"
 #       description: "가정, 생성 결과, 후보 선정 근거를 재현 가능한 형태로 남길 수 있습니다."
+
 value_props:
   heading: "KnockG가 필요한 이유"
   description: "자동화된 파이프라인을 통해 프로그래밍에 익숙하지 않은 생명과학 연구자도 손쉽게 오믹스 데이터를 다루고, 가상 데이터를 통해 유효한 조건을 탐색하여 실험 및 임상에 소요되는 시간과 비용을 줄이며 나아가 in silico 기반 근거생성 연구에 활용 할 수 있도록 설계했습니다."
@@ -200,15 +217,9 @@ get_started:
       label: "API 문서"
       url: "/docs/api/"
     snippet: |
-      curl -X POST "https://api.knockg.com/v1/simulations" \
+      curl -X GET "https://www.knockg.com/api/v1/datasets/identifiers" \
         -H "Authorization: Bearer <YOUR_API_KEY>" \
-        -H "Content-Type: application/json" \
-        -d '{
-          "dataset_id": "ds_example_001",
-          "mode": "knockdown",
-          "targets": ["GENE_A", "GENE_B"],
-          "condition": "treated"
-        }'
+        -H "Accept: application/json"
 
 example_detail_labels:
   problem: "문제"
@@ -460,25 +471,63 @@ docs_pages:
         text: "인증(Authentication)"
       - type: p_html
         html: "<code>Authorization</code> 헤더에 <code>Bearer &lt;YOUR_API_KEY&gt;</code> 형태로 API 키를 전달합니다."
+      - type: p
+        text: "데이터셋 식별자 조회 테스트에서 유효한 토큰은 200 OK, 토큰이 없는 요청은 401 Unauthorized를 반환했습니다."
       - type: h3
-        text: "기본 엔드포인트"
-      - type: ul
-        items:
-          - "<code>POST /v1/simulations</code>: 시뮬레이션 요청 생성 및 실행"
-      - type: h3
-        text: "Put simulation job"
+        text: "데이터셋 식별자 목록 조회"
+      - type: p
+        text: "접근 가능한 데이터셋의 식별자와 닉네임을 조회합니다."
       - type: pre
         code: |
-          curl -X POST "https://api.knockg.com/v1/simulations" \
+          curl -X GET "https://www.knockg.com/api/v1/datasets/identifiers" \
             -H "Authorization: Bearer <YOUR_API_KEY>" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "dataset_id": "ds_example_001",
-              "mode": "knockdown",
-              "targets": ["GENE_A", "GENE_B"],
-              "condition": "treated"
-              ...
-            }'
+            -H "Accept: application/json"
+      - type: p
+        text: "응답 예시 · 200 OK (12개 중 1개 발췌)"
+      - type: pre
+        code: |
+          {
+            "data": [
+              {
+                "id": 1719,
+                "nickname": "NSCLC-HS.Plasma-scRNA-v23.1"
+              }
+            ],
+            "count": 12
+          }
+      - type: h3
+        text: "데이터셋 상세 조회"
+      - type: p
+        text: "데이터셋 ID로 상태, 버전, 샘플 수, 유전자 수와 통계 정보를 조회합니다."
+      - type: pre
+        code: |
+          curl -X GET "https://www.knockg.com/datasets/1719.json" \
+            -H "Authorization: Bearer <YOUR_API_KEY>" \
+            -H "Accept: application/json"
+      - type: p
+        text: "응답 예시 · 200 OK"
+      - type: pre
+        code: |
+          {
+            "data": {
+              "dataset": {
+                "id": 1719,
+                "status": "Ready-to-perturb",
+                "public": true,
+                "version": 3,
+                "sample_num": 2326,
+                "gene_num": 10020,
+                "nickname": "NSCLC-HS.Plasma-scRNA-v23.1"
+              },
+              "statistics": {
+                "sample_num": 2326,
+                "gene_num": 10020,
+                "perturbation_num": 90,
+                "corr": 0.5575,
+                "screening_num": 0
+              }
+            }
+          }
       # - type: h3
       #   text: "Response"
       # - type: pre
@@ -496,21 +545,271 @@ docs_pages:
       #   text: "Explore in the web app, then scale with API for standardized and automated workflows."
 
       - type: h3
-        text: "List available datasets"
+        text: "데이터셋 컬럼 조회"
+
+      - type: p
+        text: "데이터셋 ID에 해당하는 컬럼 메타데이터를 조회합니다."
 
       - type: pre
-        code: |        
-          curl -X GET "https://api.knockg.com/v1/datasets?secret=<KNOCKG_API_SECRET>" \
+        code: |
+          curl -X GET "https://www.knockg.com/api/v1/datasets/1719/columns" \
+            -H "Authorization: Bearer <YOUR_API_KEY>" \
             -H "Accept: application/json"
-      
+
+      - type: p
+        text: "테스트 결과 · 200 OK (720 ms)"
+
       - type: h3
-        text: "List output genes for one screening"
+        text: "스크리닝 상세 조회"
+
+      - type: p
+        text: "스크리닝 ID로 실행 상태와 결과 페이지 정보를 조회합니다."
 
       - type: pre
-        code: |        
-          curl -X GET "https://api.knockg.com/v1/screenings/<SCREENING_ID>/output_genes?secret=<KNOCKG_API_SECRET>" \
+        code: |
+          curl -X GET "https://www.knockg.com/screenings/3775.json?page=1&per_page=1" \
+            -H "Authorization: Bearer <YOUR_API_KEY>" \
             -H "Accept: application/json"
 
+      - type: p
+        text: "응답 예시 · 200 OK (일부 발췌)"
+
+      - type: pre
+        code: |
+          {
+            "data": {
+              "id": 3775,
+              "subcategory": "screening",
+              "process_status": "Finished",
+              "endtime": null,
+              "results": {
+                "pagination": {
+                  "page": 1,
+                  "per_page": 1,
+                  "total_count": 399,
+                  "total_pages": 399
+                }
+              }
+            }
+          }
+
+      - type: p
+        text: "완료 상태(Finished)에서도 endtime이 null로 반환된 사례가 있습니다."
+
+      - type: h3
+        text: "스크리닝 생성 옵션 조회"
+
+      - type: p
+        text: "스크리닝 화면에서 사용할 기본값과 선택 가능한 옵션을 조회합니다."
+
+      - type: pre
+        code: |
+          curl -X GET "https://www.knockg.com/screenings/new.json?subcategory=screening" \
+            -H "Authorization: Bearer <YOUR_API_KEY>" \
+            -H "Accept: application/json"
+
+      - type: p
+        text: "응답 예시 · 200 OK (데이터셋 목록 생략)"
+
+      - type: pre
+        code: |
+          {
+            "data": {
+              "count": 12,
+              "defaults": {
+                "subcategory": "screening",
+                "dataset_kernel": "PCA"
+              },
+              "options": {
+                "subcategories": ["screening"],
+                "dataset_kernels": ["PCA", "UMAP"]
+              },
+              "next_step": {
+                "method": "POST",
+                "path": "/update_selector.json",
+                "required_fields": ["subcategory", "dataset_id"],
+                "optional_fields": ["dataset_kernel"]
+              }
+            }
+          }
+
+      - type: h3
+        text: "데이터셋 선택 정보 조회"
+
+      - type: p
+        text: "선택한 데이터셋의 모델 및 선택 관련 메타데이터를 조회합니다."
+
+      - type: pre
+        code: |
+          curl -X POST "https://www.knockg.com/update_selector.json" \
+            -H "Authorization: Bearer <YOUR_API_KEY>" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            -d '{
+              "dataset_id": 1719,
+              "subcategory": "screening",
+              "dataset_kernel": "PCA"
+            }'
+
+      - type: p
+        text: "응답 예시 · 200 OK (일부 발췌)"
+
+      - type: pre
+        code: |
+          {
+            "data": {
+              "dataset": {
+                "id": 1719,
+                "nickname": "NSCLC-HS.Plasma-scRNA-v23.1",
+                "status": "Ready-to-perturb",
+                "dataset_kernel": "PCA"
+              },
+              "default_training_id": 5437,
+              "has_training_layer": true
+            }
+          }
+
+      - type: p
+        text: "테스트에서 응답 크기는 약 1 MB였으며, 응답 시간은 5.7~6.4초였습니다."
+
+      - type: h3
+        text: "대기 중인 채팅 조회"
+
+      - type: p
+        text: "Chat Agent에서 처리할 대기 메시지를 조회합니다."
+
+      - type: pre
+        code: |
+          curl -X GET "https://www.knockg.com/api/v1/chats/pending" \
+            -H "Authorization: Bearer <YOUR_API_KEY>" \
+            -H "Accept: application/json"
+
+      - type: p
+        text: "테스트 결과 · 204 No Content"
+
+      - type: p
+        text: "테스트 당시 대기 메시지가 없어 응답 본문이 반환되지 않았습니다. 실제 메시지 전달은 아직 검증되지 않았습니다."
+
+      - type: h3
+        text: "채팅 메시지 입력 검증"
+
+      - type: p
+        text: "빈 메시지를 전송했을 때 입력 검증 오류가 반환되는지 확인하는 예시입니다."
+
+      - type: pre
+        code: |
+          curl -X POST "https://www.knockg.com/api/v1/chats" \
+            -H "Authorization: Bearer <YOUR_API_KEY>" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "chat": {
+                "message": ""
+              }
+            }'
+
+      - type: p
+        text: "응답 예시 · 422 Unprocessable Entity (일부 발췌)"
+
+      - type: pre
+        code: |
+          {
+            "error": {
+              "code": "invalid_message",
+              "message": "메시지를 입력해야 합니다."
+            }
+          }
+
+      - type: h3
+        text: "스크리닝 생성 입력 검증"
+
+      - type: p
+        text: "잘못된 데이터셋 ID에 대해 입력 검증 오류가 반환되는지 확인하는 예시입니다."
+
+      - type: pre
+        code: |
+          curl -X POST "https://www.knockg.com/screenings.json" \
+            -H "Authorization: Bearer <YOUR_API_KEY>" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            -d '{
+              "screening": {
+                "subcategory": "screening"
+              },
+              "dataset_id": 0
+            }'
+
+      - type: p
+        text: "응답 예시 · 400 Bad Request (일부 발췌)"
+
+      - type: pre
+        code: |
+          {
+            "error": {
+              "code": "invalid_dataset_id",
+              "message": "dataset_id는 양의 정수여야 합니다."
+            }
+          }
+
+      - type: h3
+        text: "스크리닝 ID 입력 검증"
+
+      - type: p
+        text: "잘못된 스크리닝 ID에 대해 오류가 반환되는지 확인하는 예시입니다."
+
+      - type: pre
+        code: |
+          curl -X GET "https://www.knockg.com/screenings/0.json?page=1&per_page=1" \
+            -H "Authorization: Bearer <YOUR_API_KEY>" \
+            -H "Accept: application/json"
+
+      - type: p
+        text: "응답 예시 · 400 Bad Request (일부 발췌)"
+
+      - type: pre
+        code: |
+          {
+            "error": {
+              "code": "invalid_screening_id",
+              "message": "Screening ID 형식이 올바르지 않습니다."
+            }
+          }
+
+      - type: h3
+        text: "프로덕션 API 테스트 결과"
+
+      - type: p
+        text: "2026년 12월 23일 기준 테스트 결과입니다."
+
+      - type: ul
+        items:
+          - "<code>GET /api/v1/datasets/identifiers</code> · 200 · 790 ms · 데이터셋 12개"
+          - "<code>GET /api/v1/datasets/1719/columns</code> · 200 · 720 ms · 메타데이터 반환"
+          - "<code>GET /datasets/1719.json</code> · 200 · 996 ms · 통계 반환"
+          - "<code>GET /screenings/3775.json</code> · 200 · 963 ms · 결과 399개"
+          - "<code>GET /screenings/new.json</code> · 200 · 863 ms · 생성 옵션 반환"
+          - "<code>POST /update_selector.json</code> · 200 · 5,732 ms · 선택 정보 반환"
+          - "<code>GET /api/v1/chats/pending</code> · 204 · 759 ms · 대기 메시지 없음"
+          - "<code>POST /api/v1/chats</code> · 422 · 712 ms · 입력 검증"
+          - "<code>GET /screenings/0.json</code> · 400 · 704 ms · ID 검증"
+          - "<code>POST /screenings.json</code> · 400 · 738 ms · 데이터셋 ID 검증"
+          - "<code>GET /api/v1/datasets/identifiers</code> · 401 · 736 ms · 토큰 누락 검증"
+
+      - type: h3
+        text: "주요 확인 사항"
+
+      - type: ul
+        items:
+          - "데이터셋 API는 정상 응답을 반환했습니다."
+          - "400, 422, 401 응답은 의도적으로 확인한 입력 및 인증 검증 결과입니다."
+          - "데이터셋 선택 정보 조회는 약 1 MB의 응답을 반환했고 5.7~6.4초가 걸렸습니다."
+          - "스크리닝 JSON 상세 조회는 정상 동작했습니다. 브라우저 HTML 페이지는 별도 확인이 필요합니다."
+          - "실제 스크리닝 생성과 채팅 메시지 전달·확인은 아직 검증하지 않았습니다."
+
+      - type: h3
+        text: "보안 주의사항"
+
+      - type: p
+        text: "API 토큰을 공개 코드나 문서에 저장하지 마세요. 토큰이 노출되었다면 기존 연동에 미치는 영향을 확인한 후 교체하세요."
 
 # value_props:
 #   heading: "유용한 기능들"
